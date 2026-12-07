@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Desktop Calendar Glass — Transparent Glass Google Calendar Widget for Windows</title>
+  <meta name="description" content="A local-only transparent glass monthly Google Calendar desktop widget for Windows with multi-account sync, independent text scaling, and Korean/English support." />
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/evev2345-cpu/google-calendar-widget/79614e8c66aaba03a0998cc575dc60a09165b155/docs/icon-120.png" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1119;
+      --glass: rgba(24, 32, 44, 0.56);
+      --border: rgba(255, 255, 255, 0.16);
+      --hairline: rgba(255, 255, 255, 0.1);
+      --text: rgba(255, 255, 255, 0.95);
+      --sub: rgba(255, 255, 255, 0.72);
+      --muted: rgba(255, 255, 255, 0.5);
+      --accent: #60a5fa;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Pretendard Variable", "Pretendard", "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 68% 52% at 16% 12%, rgba(212, 189, 160, 0.22), transparent 64%),
+        radial-gradient(ellipse 64% 52% at 84% 16%, rgba(96, 165, 250, 0.26), transparent 64%),
+        radial-gradient(ellipse 70% 56% at 50% 92%, rgba(52, 211, 153, 0.14), transparent 68%),
+        linear-gradient(145deg, #0c121b 0%, #152030 48%, #0b1119 100%);
+      -webkit-font-smoothing: antialiased;
+      padding: 28px 20px 64px;
+    }
+    .wrap {
+      width: min(920px, 100%);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+    .nav-links a {
+      color: var(--sub);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover { color: #fff; }
+    .lang-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 34px 32px;
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+    .hero-icon {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      flex-shrink: 0;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+    .hero-copy {
+      flex: 1 1 320px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ok);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .lead {
+      margin-top: 12px;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--sub);
+    }
+    .cta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .btn-primary {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border-color: transparent;
+    }
+    .btn-primary:hover { background: #ffffff; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .feat {
+      padding: 22px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--hairline);
+    }
+    .feat h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .feat p {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--sub);
+    }
+
+    .gallery-card h2 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .gallery-sub {
+      font-size: 14px;
+      color: var(--sub);
+      margin-bottom: 18px;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .shot-item {
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--hairline);
+      cursor: zoom-in;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .shot-item:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+    .shot-item img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+    .shot-cap {
+      padding: 11px 14px;
+      font-size: 13px;
+      color: var(--sub);
+      border-top: 1px solid var(--hairline);
+    }
+    .shot-cap strong {
+      display: block;
+      color: var(--text);
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(6, 10, 16, 0.86);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: min(1280px, 95vw);
+      max-height: 90vh;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    .data-card h2 {
+      font-size: 19px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .data-card p, .data-card li {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--sub);
+    }
+    .data-card ul {
+      margin: 12px 0 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    code {
+      background: rgba(255, 255, 255, 0.09);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 0.9em;
+      color: #e2e8f0;
+    }
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+    }
+    footer a {
+      color: var(--sub);
+      text-decoration: none;
+    }
+    footer a:hover { color: #fff; text-decoration: underline; }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    [data-lang="ko"] .en-only { display: none; }
+    [data-lang="en"] .ko-only { display: none; }
+  </style>
+</head>
+<body data-lang="en">
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand" href="./">
+        <img src="https://raw.githubusercontent.com/evev2345-cpu/google-calendar-widget/79614e8c66aaba03a0998cc575dc60a09165b155/docs/icon-120.png" alt="Desktop Calendar Glass Icon" />
+        <span>Desktop Calendar Glass</span>
+      </a>
+      <div class="nav-links">
+        <a href="https://github.com/evev2345-cpu/google-calendar-widget" target="_blank" rel="noopener">GitHub</a>
+        <a href="./privacy/">
+          <span class="en-only">Privacy Policy</span>
+          <span class="ko-only">개인정보처리방침</span>
+        </a>
+        <a href="./terms/">
+          <span class="en-only">Terms of Service</span>
+          <span class="ko-only">이용약관</span>
+        </a>
+        <button id="btn-lang" class="lang-btn" type="button">한국어</button>
+      </div>
+    </nav>
+
+    <section class="card hero">
+      <img class="hero-icon" src="https://raw.githubusercontent.com/evev2345-cpu/google-calendar-widget/79614e8c66aaba03a0998cc575dc60a09165b155/docs/icon-512.png" alt="Desktop Calendar Glass" />
+      <div class="hero-copy">
+        <h1>Desktop Calendar Glass</h1>
+        <p class="lead en-only">
+          A lightweight 3D Liquid Glass monthly Google Calendar widget for your Windows desktop.
+          View, add, and delete schedules with a single click, switch to a compact color-bar mini widget, and tune dark or light glass in real time.
+        </p>
+        <p class="lead ko-only">
+          Windows 바탕화면 위에 가볍게 띄우는 3D Liquid Glass 월간 Google 캘린더 위젯입니다.
+          바탕화면에서 원클릭으로 일정을 확인·추가·삭제하고, 미니 컬러바 모드와 다크/라이트 유리 질감을 실시간으로 조절할 수 있습니다.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/evev2345-cpu/google-calendar-widget/releases/latest/download/DesktopCalendarGlass-Windows.zip">
+            <span class="en-only">Download v2.0 for Windows (.zip)</span>
+            <span class="ko-only">Windows v2.0 바로 다운로드 (.zip)</span>
+          </a>
+          <a class="btn" href="https://github.com/evev2345-cpu/google-calendar-widget/releases" target="_blank" rel="noopener">
+            <span class="en-only">All Releases</span>
+            <span class="ko-only">릴리즈 목록</span>
+          </a>
+          <a class="btn" href="https://github.com/evev2345-cpu/google-calendar-widget" target="_blank" rel="noopener">
+            <span class="en-only">View on GitHub</span>
+            <span class="ko-only">GitHub에서 보기</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card gallery-card">
+      <h2 class="en-only">Screenshots</h2>
+      <h2 class="ko-only">실제 화면 미리보기</h2>
+      <p class="gallery-sub en-only">Click any screenshot to inspect full size.</p>
+      <p class="gallery-sub ko-only">각 이미지를 클릭하면 큰 화면으로 자세히 볼 수 있습니다.</p>
+      <div class="gallery-grid">
+        <figure class="shot-item" data-full="assets/preview-full.png">
+          <img src="https://raw.githubusercontent.com/evev2345-cpu/google-calendar-widget/79614e8c66aaba03a0998cc575dc60a09165b155/docs/assets/preview-full.png" alt="Desktop Calendar Glass Full Size Preview" loading="lazy" />
+          <figcaption class="shot-cap">
+            <strong class="en-only">3D Liquid Glass Full Calendar</strong>
+            <strong class="ko-only">3D Liquid Glass 풀사이즈 달력</strong>
+            <span class="en-only">Beveled crystal rim, diagonal specular gloss, inset-bar event cards, and live clock.</span>
+            <span class="ko-only">3중 입체 유리 테두리, 사선 반사광, 인셋 컬러바 일정 카드와 실시간 시계.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-item" data-full="assets/preview-compact.png">
+          <img src="https://raw.githubusercontent.com/evev2345-cpu/google-calendar-widget/79614e8c66aaba03a0998cc575dc60a09165b155/docs/assets/preview-compact.png" alt="Desktop Calendar Glass Compact Widget Preview" loading="lazy" />
+          <figcaption class="shot-cap">
+            <strong class="en-only">Compact Color-Bar Mini Widget</strong>
+            <strong class="ko-only">미니 컬러바 위젯 모드</strong>
+            <span class="en-only">Shrink down to 320×300 — events switch automatically to sleek color pills.</span>
+            <span class="ko-only">320×300까지 축소 가능하며, 소형 크기에서는 깔끔한 컬러 바로 자동 전환.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-item" data-full="assets/preview-settings.png">
+          <img src="https://raw.githubusercontent.com/evev2345-cpu/google-calendar-widget/79614e8c66aaba03a0998cc575dc60a09165b155/docs/assets/preview-settings.png" alt="Desktop Calendar Glass Settings Drawer Preview" loading="lazy" />
+          <figcaption class="shot-cap">
+            <strong class="en-only">Live Liquid Glass Settings</strong>
+            <strong class="ko-only">실시간 Liquid Glass 설정창</strong>
+            <span class="en-only">Tune language, text scales (75%–150%), dark/light glass tone, and Liquid vs Classic style live.</span>
+            <span class="ko-only">언어, 독립 글자 크기(75~150%), 다크/라이트 유리 톤, Liquid Glass 스타일을 즉시 반영.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="feat">
+        <h3 class="en-only">3D Liquid Glass &amp; Mini Mode</h3>
+        <h3 class="ko-only">3D Liquid Glass &amp; 미니 모드</h3>
+        <p class="en-only">Beveled crystal rim, diagonal glass reflection, dark/light themes, 8-way resize down to 320×300 color-bar mini mode, and Wallpaper Engine compatibility.</p>
+        <p class="ko-only">입체 크리스탈 테두리, 사선 유리 반사광, 다크/라이트 테마, 320×300 미니 컬러바 모드 및 Wallpaper Engine 완벽 호환.</p>
+      </div>
+      <div class="feat">
+        <h3 class="en-only">1-Click Events &amp; Multi-Account</h3>
+        <h3 class="ko-only">원클릭 일정 추가 · 다중 계정</h3>
+        <p class="en-only">Click any date to inspect, add, or delete Google Calendar events across personal, school, and work accounts with 5-minute auto-sync.</p>
+        <p class="ko-only">날짜 칸 1번 클릭으로 일정을 확인·추가·삭제하고, 여러 Google 계정의 캘린더를 5분마다 자동 동기화합니다.</p>
+      </div>
+      <div class="feat">
+        <h3 class="en-only">Lightweight &amp; Flexible</h3>
+        <h3 class="ko-only">가벼운 실행 · 자유로운 커스텀</h3>
+        <p class="en-only">No extra setup required — unzip and run. Scale UI and event text independently (75%–150%) and switch between English and Korean instantly.</p>
+        <p class="ko-only">별도 프로그램 설치 없이 압축 해제 후 바로 실행할 수 있으며, 75~150% 독립 글자 크기와 한국어/영어 즉시 전환을 지원합니다.</p>
+      </div>
+    </section>
+
+    <section class="card data-card">
+      <h2 class="en-only">How Google Calendar Data Is Used</h2>
+      <h2 class="ko-only">Google Calendar 권한 및 데이터 사용 안내</h2>
+      <p class="en-only">
+        Desktop Calendar Glass requests Google Calendar access (<code>calendar.readonly</code> and <code>calendar.events</code>) solely to display your monthly calendar on your Windows desktop and let you add or delete events directly from the widget.
+      </p>
+      <p class="ko-only">
+        Desktop Calendar Glass는 사용자의 Windows 바탕화면에 월간 일정을 표시하고 위젯에서 직접 일정을 추가·삭제할 수 있도록 <code>calendar.readonly</code> 및 <code>calendar.events</code> 권한을 요청합니다.
+      </p>
+      <ul>
+        <li class="en-only"><strong>100% Native Local Processing:</strong> Runs strictly on your PC with direct Google API calls and a temporary <code>127.0.0.1</code> loopback callback during OAuth sign-in. No third-party developer server.</li>
+        <li class="ko-only"><strong>100% 로컬 직접 통신:</strong> 외부 중계 서버 없이 본인 PC에서 공식 Google API와 직접 통신하며, 로그인 시에만 <code>127.0.0.1</code> 로컬 콜백을 사용합니다.</li>
+        <li class="en-only"><strong>Encrypted Local Tokens:</strong> OAuth tokens are encrypted at rest using Windows DPAPI and stored only on your device.</li>
+        <li class="ko-only"><strong>로컬 암호화 보관:</strong> OAuth 토큰은 Windows DPAPI로 암호화되어 본인 PC에만 저장됩니다.</li>
+        <li class="en-only"><strong>User-Initiated Changes Only:</strong> Events are created or deleted only when you explicitly submit them in the day popover.</li>
+        <li class="ko-only"><strong>사용자 직접 조작만 반영:</strong> 일정 추가 및 삭제는 사용자가 날짜 팝오버에서 직접 실행할 때만 반영됩니다.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <div class="footer-links">
+        <a href="./privacy/">Privacy Policy / 개인정보처리방침</a>
+        <a href="./terms/">Terms of Service / 이용약관</a>
+        <a href="mailto:evev2345@gmail.com">Contact: evev2345@gmail.com</a>
+      </div>
+      <div>&copy; 2026 Desktop Calendar Glass. Open-source project hosted on GitHub.</div>
+    </footer>
+  </div>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <img id="lightbox-img" src="" alt="Expanded preview" />
+  </div>
+
+  <script>
+    (function () {
+      var lang = ((navigator.language || "en").toLowerCase().indexOf("ko") === 0) ? "ko" : "en";
+      var btn = document.getElementById("btn-lang");
+      function apply() {
+        document.body.setAttribute("data-lang", lang);
+        document.documentElement.lang = lang;
+        btn.textContent = lang === "ko" ? "English" : "한국어";
+      }
+      btn.addEventListener("click", function () {
+        lang = lang === "ko" ? "en" : "ko";
+        apply();
+      });
+      apply();
+
+      var lb = document.getElementById("lightbox");
+      var lbImg = document.getElementById("lightbox-img");
+      var items = document.querySelectorAll(".shot-item");
+      for (var i = 0; i < items.length; i++) {
+        items[i].addEventListener("click", function () {
+          lbImg.src = this.getAttribute("data-full");
+          lb.classList.add("open");
+        });
+      }
+      lb.addEventListener("click", function () {
+        lb.classList.remove("open");
+      });
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") lb.classList.remove("open");
+      });
+    })();
+  </script>
+</body>
+</html>
